@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rock Paper Scissors</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            max-width: 600px;
+            width: 90%;
+            position: relative;
+            animation: fadeInScale 0.6s ease-out;
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            animation: slideDown 0.6s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1em;
+            margin-bottom: 30px;
+        }
+
+        .scoreboard {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 40px;
+            gap: 20px;
+        }
+
+        .score {
+            flex: 1;
+            padding: 20px;
+            border-radius: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .player-score {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .computer-score {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .score h3 {
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .score-value {
+            font-size: 2.5em;
+            font-weight: bold;
+        }
+
+        .score.winner {
+            animation: pulse 0.5s ease;
+            transform: scale(1.05);
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        .choices {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .choice {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 4px solid #667eea;
+            background: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .choice::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(102, 126, 234, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.5s, height 0.5s;
+        }
+
+        .choice:hover {
+            transform: translateY(-10px) scale(1.1);
+            box-shadow: 0 15px 30px rgba(102, 126, 234, 0.4);
+            border-color: #764ba2;
+        }
+
+        .choice:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .choice:active {
+            transform: translateY(-5px) scale(1.05);
+        }
+
+        .choice.selected {
+            animation: choiceSelected 0.6s ease;
+            border-color: #764ba2;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        @keyframes choiceSelected {
+            0%, 100% {
+                transform: scale(1);
+            }
+            25% {
+                transform: scale(0.9);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+            75% {
+                transform: scale(0.95);
+            }
+        }
+
+        .battle-area {
+            margin: 30px 0;
+            min-height: 200px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .battle-area.show {
+            opacity: 1;
+        }
+
+        .battle-choice {
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .battle-icon {
+            font-size: 5em;
+            margin-bottom: 10px;
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-15deg); }
+            75% { transform: rotate(15deg); }
+        }
+
+        .battle-label {
+            font-size: 1em;
+            color: #666;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .vs {
+            font-size: 2em;
+            color: #667eea;
+            font-weight: bold;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .result {
+            font-size: 1.8em;
+            font-weight: bold;
+            margin: 20px 0;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #667eea;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .result.show {
+            opacity: 1;
+            animation: bounceIn 0.6s ease;
+        }
+
+        @keyframes bounceIn {
+            0% {
+                transform: scale(0);
+            }
+            50% {
+                transform: scale(1.2);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .result.win {
+            color: #10b981;
+        }
+
+        .result.lose {
+            color: #ef4444;
+        }
+
+        .result.draw {
+            color: #f59e0b;
+        }
+
+        .reset-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+            margin-top: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: bold;
+        }
+
+        .reset-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .reset-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.3;
+            animation: float 3s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) translateX(0);
+            }
+            50% {
+                transform: translateY(-20px) translateX(10px);
+            }
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2em;
+            }
+
+            .choice {
+                width: 90px;
+                height: 90px;
+                font-size: 2.5em;
+            }
+
+            .battle-icon {
+                font-size: 4em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+    
+    <div class="container">
+        <h1>🎮 Rock Paper Scissors</h1>
+        <p class="subtitle">Choose your weapon!</p>
+
+        <div class="scoreboard">
+            <div class="score player-score">
+                <h3>You</h3>
+                <div class="score-value" id="playerScore">0</div>
+            </div>
+            <div class="score computer-score">
+                <h3>Computer</h3>
+                <div class="score-value" id="computerScore">0</div>
+            </div>
+        </div>
+
+        <div class="choices">
+            <div class="choice" data-choice="rock" title="Rock">
+                🪨
+            </div>
+            <div class="choice" data-choice="paper" title="Paper">
+                📄
+            </div>
+            <div class="choice" data-choice="scissors" title="Scissors">
+                ✂️
+            </div>
+        </div>
+
+        <div class="battle-area" id="battleArea">
+            <div class="battle-choice">
+                <div class="battle-icon" id="playerChoice"></div>
+                <div class="battle-label">You</div>
+            </div>
+            <div class="vs">⚡</div>
+            <div class="battle-choice">
+                <div class="battle-icon" id="computerChoice"></div>
+                <div class="battle-label">Computer</div>
+            </div>
+        </div>
+
+        <div class="result" id="result"></div>
+
+        <button class="reset-btn" onclick="resetGame()">Reset Game</button>
+    </div>
+
+    <script>
+        const choices = ['rock', 'paper', 'scissors'];
+        const emojis = {
+            rock: '🪨',
+            paper: '📄',
+            scissors: '✂️'
+        };
+
+        let playerScore = 0;
+        let computerScore = 0;
+
+        // Create floating particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 3 + 's';
+                particle.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        createParticles();
+
+        // Game logic
+        document.querySelectorAll('.choice').forEach(choice => {
+            choice.addEventListener('click', function() {
+                const playerChoice = this.dataset.choice;
+                playRound(playerChoice);
+            });
+        });
+
+        function playRound(playerChoice) {
+            // Add selected animation
+            const selectedElement = document.querySelector(`[data-choice="${playerChoice}"]`);
+            selectedElement.classList.add('selected');
+            setTimeout(() => selectedElement.classList.remove('selected'), 600);
+
+            // Computer makes choice
+            const computerChoice = choices[Math.floor(Math.random() * choices.length)];
+
+            // Show battle area
+            const battleArea = document.getElementById('battleArea');
+            const result = document.getElementById('result');
+            
+            battleArea.classList.remove('show');
+            result.classList.remove('show');
+            
+            setTimeout(() => {
+                document.getElementById('playerChoice').textContent = emojis[playerChoice];
+                document.getElementById('computerChoice').textContent = emojis[computerChoice];
+                battleArea.classList.add('show');
+            }, 300);
+
+            // Determine winner
+            setTimeout(() => {
+                const winner = determineWinner(playerChoice, computerChoice);
+                displayResult(winner);
+                updateScore(winner);
+            }, 1000);
+        }
+
+        function determineWinner(player, computer) {
+            if (player === computer) return 'draw';
+            
+            if (
+                (player === 'rock' && computer === 'scissors') ||
+                (player === 'paper' && computer === 'rock') ||
+                (player === 'scissors' && computer === 'paper')
+            ) {
+                return 'player';
+            }
+            
+            return 'computer';
+        }
+
+        function displayResult(winner) {
+            const resultElement = document.getElementById('result');
+            resultElement.classList.remove('win', 'lose', 'draw', 'show');
+            
+            setTimeout(() => {
+                if (winner === 'player') {
+                    resultElement.textContent = '🎉 You Win!';
+                    resultElement.classList.add('win');
+                } else if (winner === 'computer') {
+                    resultElement.textContent = '😢 You Lose!';
+                    resultElement.classList.add('lose');
+                } else {
+                    resultElement.textContent = '🤝 It\'s a Draw!';
+                    resultElement.classList.add('draw');
+                }
+                resultElement.classList.add('show');
+            }, 100);
+        }
+
+        function updateScore(winner) {
+            if (winner === 'player') {
+                playerScore++;
+                document.getElementById('playerScore').textContent = playerScore;
+                document.querySelector('.player-score').classList.add('winner');
+                setTimeout(() => {
+                    document.querySelector('.player-score').classList.remove('winner');
+                }, 500);
+            } else if (winner === 'computer') {
+                computerScore++;
+                document.getElementById('computerScore').textContent = computerScore;
+                document.querySelector('.computer-score').classList.add('winner');
+                setTimeout(() => {
+                    document.querySelector('.computer-score').classList.remove('winner');
+                }, 500);
+            }
+        }
+
+        function resetGame() {
+            playerScore = 0;
+            computerScore = 0;
+            document.getElementById('playerScore').textContent = '0';
+            document.getElementById('computerScore').textContent = '0';
+            document.getElementById('battleArea').classList.remove('show');
+            document.getElementById('result').classList.remove('show', 'win', 'lose', 'draw');
+            document.getElementById('result').textContent = '';
+            
+            // Add animation to container
+            const container = document.querySelector('.container');
+            container.style.animation = 'none';
+            setTimeout(() => {
+                container.style.animation = 'fadeInScale 0.6s ease-out';
+            }, 10);
+        }
+    </script>
+</body>
+</html>
